@@ -14,10 +14,18 @@ services:
       # 2 lines/min of RTSP open/close chatter from uptime-kuma's TCP-port monitor;
       # warn keeps only real errors (MTX_LOGLEVEL maps to config logLevel).
       MTX_LOGLEVEL: "warn"
-      # The iPhone publishes 2160x3840 H.264 at ~64 Mb/s; one keyframe is thousands of RTP packets.
+      # The iPhone publishes 4K (2160x3840) at up to ~64 Mb/s; one keyframe is thousands of RTP packets.
       # The default writeQueueSize (512) overflows on every keyframe and MediaMTX drops ~200 frames
       # per reader ("reader is too slow"), corrupting every consumer. Must be a power of two.
-      MTX_WRITEQUEUESIZE: "16384"
+      # 2026-12-03: 65536 - after a phone stall Moblin bursts the backlog (~150 Mb/s for a second)
+      # and 16384 overflowed again for every reader.
+      MTX_WRITEQUEUESIZE: "65536"
+      # The iPhone publishes over SRT (UDP) at ~50 Mb/s; the default 208 KiB socket buffer overflowed
+      # (UDP RcvbufErrors) and every lost packet showed up as artifacts. 4 MiB = host net.core.rmem_max.
+      MTX_UDPREADBUFFERSIZE: "4194304"
+      # The iPhone publisher (Moblin) sometimes sends nothing for 10+ s and then bursts the buffered
+      # video; with the default readTimeout (10s) MediaMTX dropped it ("i/o timeout") every 10-30 s.
+      MTX_READTIMEOUT: "30s"
     volumes:
       # mediamtx is a scratch image (no tzdata) — mount host zoneinfo so TZ resolves (logs -> CEST)
       - /usr/share/zoneinfo:/usr/share/zoneinfo:ro
