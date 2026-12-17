@@ -1,7 +1,7 @@
 # Portainer Git stack for a private Tailscale subnet router.
 # Set TS_AUTHKEY as a Portainer stack environment variable, never in Git.
-# Start with one target and approve that route in the Tailscale admin console.
-# Set TS_ROUTES in Portainer to change the CIDR list after testing.
+# Approve the advertised home LAN route in the Tailscale admin console.
+# Set TS_ROUTES in Portainer only to override the default home LAN CIDR.
 # No host networking, public ports, exit node, device mounts or extra capabilities.
 name: tailscale-stack
 
@@ -16,7 +16,7 @@ services:
       TS_STATE_DIR: "/var/lib/tailscale"
       TS_EXTRA_ARGS: "--accept-dns=false"
       TS_AUTHKEY: "${TS_AUTHKEY:-}"
-      TS_ROUTES: "${TS_ROUTES:-192.168.0.100/32}"
+      TS_ROUTES: "${TS_ROUTES:-192.168.0.0/24}"
     volumes:
       - tailscale-state:/var/lib/tailscale
 
